@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Widyasa - Hunian Mewah, Kavling Premium & Layanan Notaris</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #0b0f19;
+        color: #f8fafc;
+    }
+    /* Glassmorphism Premium dengan Border Bercahaya */
+    .glass-premium {
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-premium:hover {
+        border-color: rgba(212, 175, 55, 0.4);
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.1), inset 0 0 12px rgba(255, 255, 255, 0.05);
+    }
+    /* Kursor Kustom Modern */
+    .custom-cursor {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(212, 175, 55, 0.5);
+        border-radius: 50%;
+        position: fixed;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 9999;
+        transition: width 0.2s, height 0.2s, background-color 0.2s;
+    }
+    .custom-cursor-dot {
+        width: 4px;
+        height: 4px;
+        background-color: #d4af37;
+        border-radius: 50%;
+        position: fixed;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 9999;
+    }
+    @media (min-width: 1024px) {
+        body { cursor: none; }
+        a, button, select, input, [onclick], #container3D, .clickable-unit { cursor: none; }
+    }
+    .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .faq-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out;
+    }
+    /* Animasi Transisi Sidebar */
+    .sidebar-transition {
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="overflow-x-hidden pt-10">
+
+<div class="custom-cursor hidden lg:block" id="customCursor"></div>
+<div class="custom-cursor-dot hidden lg:block" id="customCursorDot"></div>
+
+<div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-amber-500/5 rounded-full blur-[120px] pointer-events-none"></div>
+<div class="absolute top-[30%] right-[-10%] w-[40vw] h-[40vw] bg-slate-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+<div class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-amber-500 via-yellow-600 to-amber-700 text-slate-950 text-[10px] sm:text-xs py-2 font-extrabold uppercase tracking-widest overflow-hidden shadow-lg border-b border-white/10">
+  <div class="whitespace-nowrap animate-marquee inline-block min-w-full text-center">
+    🔥 PROMO EKSKLUSIF JUNI 2026: FREE BIAYA NOTARIS, AJB, & BALIK NAMA SHM • POTONGAN DP RP 50 JUTA & FREE BIAYA KPR! • KAVLING TANAH MATANG MULAI 300 JT-AN! 🔥
+  </div>
+</div>
+<style>
+  @keyframes marquee { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+  .animate-marquee { animation: marquee 30s linear infinite; }
+</style>
+
+<nav class="fixed top-8 left-0 right-0 z-40 glass-premium m-4 rounded-2xl shadow-xl bg-slate-950/40 backdrop-blur-md">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+    <div class="flex items-center space-x-4">
+      <button onclick="toggleSidebar(true)" class="text-slate-300 hover:text-white p-2 rounded-xl border border-slate-800 hover:border-amber-500 bg-slate-900/50 transition-all flex items-center justify-center">
+        <i class="fa-solid fa-bars-staggered text-base md:text-lg"></i>
+      </button>
+
+      <div class="flex items-center space-x-3">
+        <svg class="w-7 h-7 text-amber-400" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 10 L85 45 L73 45 L73 85 L61 85 L61 52 L39 52 L39 85 L27 85 L27 45 L15 45 Z" stroke="currentColor" stroke-width="6" stroke-linejoin="round" fill="rgba(212,175,55,0.1)"/>
+          <path d="M50 28 L70 48 L61 48 L61 76 L55 76 L55 42 L45 42 L45 76 L39 76 L39 48 L30 48 Z" fill="currentColor"/>
+        </svg>
+        <span class="text-sm md:text-lg font-extrabold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent tracking-tight">Property Widyasa</span>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <button onclick="openBrosurModal()" class="hidden sm:inline-block border border-slate-700 hover:border-amber-500 text-slate-300 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all bg-slate-900/40">
+        <i class="fa-solid fa-cloud-arrow-down mr-1 text-amber-400"></i> E-Brosur
+      </button>
+      <a href="https://wa.me/6281225081099?text=Halo%20Property%20Widyasa%2C%20saya%20tertarik%20dengan%20proyek%20hunian%20dan%20kavling%20tanah%20eksklusif.%20Bisa%20minta%20informasi%20selengkapnya%3F" target="_blank" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 px-4 md:px-5 py-2 rounded-xl text-xs font-black transition-all shadow-lg shadow-amber-500/10">
+        Hubungi Kami
+      </a>
+    </div>
+  </div>
+</nav>
+
+<div id="sidebarOverlay" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300" onclick="toggleSidebar(false)"></div>
+
+<div id="sidebarMenu" class="fixed top-0 bottom-0 left-0 z-50 w-[300px] md:w-[340px] bg-slate-950/95 border-r border-slate-900 shadow-2xl p-5 flex flex-col justify-between sidebar-transition -translate-x-full backdrop-blur-xl overflow-y-auto">
+  <div class="space-y-6">
+    <div class="flex justify-between items-center border-b border-slate-900 pb-3">
+      <div class="flex items-center space-x-2">
+        <div class="text-amber-400 font-black text-xs">PW</div>
+        <span class="font-bold text-sm text-white tracking-wide">Navigasi Utama</span>
+      </div>
+      <button onclick="toggleSidebar(false)" class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs transition-all">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-1 text-xs font-semibold tracking-wide text-slate-400">
+      <a href="#home" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-house w-4 text-center"></i> Home</a>
+      <a href="#properti" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-hotel w-4 text-center"></i> Koleksi Rumah</a>
+      <a href="#tanah" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-mountain-sun w-4 text-center"></i> Kavling Tanah</a>
+      <a href="#notaris" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-scale-balanced w-4 text-center"></i> Layanan Notaris</a>
+      <a href="#akses" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-map-location-dot w-4 text-center"></i> Aksesibilitas</a>
+      <a href="#jadwal-temu" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-calendar-days w-4 text-center"></i> Jadwal Temu</a>
+      <a href="#progres" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-trowel-bricks w-4 text-center"></i> Progres Proyek</a>
+      <a href="#faq" onclick="toggleSidebar(false)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-400 transition-all"><i class="fa-solid fa-circle-question w-4 text-center"></i> FAQ</a>
+    </div>
+
+    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center space-x-2 border-b border-slate-800 pb-2">
+        <i class="fa-solid fa-calculator text-amber-400 text-xs"></i>
+        <h4 class="text-[11px] font-bold text-slate-200 uppercase tracking-wider">Kalkulator KPR Instan</h4>
+      </div>
+
+      <div class="space-y-2">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Harga Properti (Rp)</label>
+          <input type="number" id="calcPrice" value="1700000000" step="50000000" oninput="calculateKPR()" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Uang Muka/DP (%)</label>
+            <input type="number" id="calcDP" value="10" min="0" max="90" oninput="calculateKPR()" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tenor (Tahun)</label>
+            <select id="calcTenor" onchange="calculateKPR()" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-amber-500">
+              <option value="5">5 Tahun</option>
+              <option value="10">10 Tahun</option>
+              <option value="15" selected>15 Tahun</option>
+              <option value="20">20 Tahun</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-amber-500/5 border border-amber-500/10 rounded-xl p-2.5 mt-2 text-center">
+          <span class="text-[9px] text-slate-500 uppercase font-bold block">Estimasi Cicilan / Bulan</span>
+          <span id="calcResult" class="text-sm font-black text-amber-400">Rp 11.450.000</span>
+          <span class="text-[8px] text-slate-600 block mt-0.5">*Asumsi bunga flat 6.5% pa.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pt-4 border-t border-slate-900 space-y-2">
+    <button onclick="toggleSidebar(false); openBrosurModal();" class="w-full sm:hidden border border-slate-800 hover:border-amber-500 text-slate-300 hover:text-white py-2.5 rounded-xl text-xs font-bold transition-all bg-slate-900/40">
+      <i class="fa-solid fa-cloud-arrow-down mr-1 text-amber-400"></i> E-Brosur
+    </button>
+    <div class="text-[10px] text-slate-600 text-center font-medium">
+      V.2.6 • Property Widyasa Marketing
+    </div>
+  </div>
+</div>
+
+<section id="home" class="min-h-screen pt-36 pb-12 flex items-center relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+    <div class="space-y-6 z-10 reveal active">
+      <span class="inline-flex items-center gap-1.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 px-4 py-1.5 rounded-full text-[11px] font-bold tracking-wider uppercase shadow-inner">
+        <span class="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse"></span> Esensi Hunian & Investasi Tanah Masa Depan
+      </span>
+      <h1 class="text-4xl md:text-6xl font-black leading-[1.1] tracking-tight text-white">
+        Hunian Mewah Modern & <span class="bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-200 bg-clip-text text-transparent">Kavling Tanah Siap Bangun</span>
+      </h1>
+      <p class="text-slate-400 text-sm md:text-base max-w-xl leading-relaxed font-light">
+        Property Widyasa menghadirkan mahakarya arsitektur eksklusif villa 3 tingkat dan kavling tanah mandiri. Berlokasi strategis, sejuk, dan bernilai investasi tinggi di Dau, Sengkaling, Malang. Didampingi jaminan legalitas hukum Notaris PPAT.
+      </p>
+      <div class="flex flex-wrap gap-4 pt-4">
+        <button onclick="openBrosurModal()" class="bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 px-8 py-4 rounded-xl font-extrabold text-sm transition-all shadow-xl shadow-amber-500/10">
+          <i class="fa-solid fa-file-pdf mr-2"></i>Dapatkan Price List & Brosur
+        </button>
+        <a href="#tanah" class="glass-premium hover:bg-slate-900 text-white px-8 py-4 rounded-xl font-bold text-sm flex items-center justify-center">
+          Lihat Kavling Tanah
+        </a>
+      </div>
+    </div>
+
+    <div class="w-full h-[400px] lg:h-[520px] relative flex justify-center items-center rounded-3xl overflow-hidden shadow-2xl border border-slate-800/60 shadow-amber-950/10 reveal active bg-slate-950">
+      <div id="container3D" class="w-full h-full absolute inset-0"></div>
+      <div class="absolute bottom-4 left-4 bg-slate-950/70 backdrop-blur-md border border-slate-800/80 px-4 py-2 rounded-xl text-[10px] text-slate-400 flex items-center gap-2 pointer-events-none select-none">
+        <i class="fa-solid fa-rotate text-amber-400 animate-spin-slow"></i> Tahan & Geser untuk interaksi Monogram Arsitektur 3D Minimalis Mewah
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="py-14 border-y border-slate-900 bg-slate-950/40 reveal">
+  <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+    <div class="flex items-center space-x-4 border-r border-slate-800/80 last:border-0 pr-4">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-xl shrink-0 border border-emerald-500/20 shadow-md">
+        <i class="fa-solid fa-scale-balanced"></i>
+      </div>
+      <div>
+        <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-200">Legalitas 100% Valid</h4>
+        <p class="text-xs text-slate-400 mt-0.5 font-light leading-relaxed">Sertifikat Hak Milik (SHM) Split Ready & PBG Lengkap aman divalidasi.</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-4 border-r border-slate-800/80 last:border-0 pr-4">
+      <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl shrink-0 border border-amber-500/20 shadow-md">
+        <i class="fa-solid fa-shield-heart"></i>
+      </div>
+      <div>
+        <h4 class="font-extrabold text-xs uppercase tracking-wider text-slate-200">Garansi Struktur Fisik</h4>
+        <p class="text-xs text-slate-400 mt-0.5 font-light leading-relaxed">Proteksi penuh pasca-serah terima rumah demi kenyamanan mutlak Anda.</p>
+      </div>
+    </div>
+    <div class="flex flex-col justify-center items-start md:items-end">
+      <span class="text-[10px] font-bold text-slate-500 tracking-widest uppercase mb-2">Dukung Jaringan KPR</span>
+      <div class="flex items-center gap-2 font-black text-[10px] text-slate-400 tracking-wider">
+        <span class="px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-amber-500 shadow-sm shadow-amber-500/5">BCA</span>
+        <span class="px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-amber-600 shadow-sm shadow-amber-500/5">MANDIRI</span>
+        <span class="px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-orange-400 shadow-sm shadow-orange-500/5">BRI</span>
+        <span class="px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-blue-500 shadow-sm shadow-blue-500/5">BTN</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="properti" class="py-24 bg-slate-950/20">
+  <div class="max-w-7xl mx-auto px-6 reveal">
+    <div class="mb-16">
+      <span class="text-[10px] font-bold uppercase text-amber-500 tracking-widest block mb-2">— ARCHITECTURE VILLA COLLECTION</span>
+      <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight">Koleksi Rumah Mewah Eksklusif</h2>
+      <p class="text-slate-400 text-sm font-light mt-1">Jelajahi unit rumah dengan konsep arsitektur mewah dan tata ruang fungsional tinggi di Malang.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="glass-premium rounded-2xl overflow-hidden shadow-xl">
+        <div class="relative h-60 bg-slate-900 overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Cluster Widyasa Residenza" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+          <span class="absolute top-4 left-4 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-3 py-1 rounded-full backdrop-blur-md">TERBARU</span>
+        </div>
+        <div class="p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white tracking-tight">Grand Widyasa Villa - Luxury</h3>
+          <p class="text-xs text-slate-400 flex items-center"><i class="fa-solid fa-map-marker-alt text-amber-400 mr-2"></i>Dau, Kabupaten Malang</p>
+          <div class="grid grid-cols-3 text-center text-[10px] text-slate-300 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80 gap-1">
+            <div><i class="fa-solid fa-bed text-amber-400 mb-1 block"></i> 4 Kamar</div>
+            <div class="border-x border-slate-800"><i class="fa-solid fa-bath text-amber-400 mb-1 block"></i> 3 Mandi</div>
+            <div><i class="fa-solid fa-layer-group text-amber-400 mb-1 block"></i> 3 Tingkat</div>
+          </div>
+          <div class="flex justify-between items-center pt-2">
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Harga Mulai</p>
+              <p class="text-lg font-black text-amber-400">Rp 2,4 Milyar</p>
+            </div>
+            <button onclick="openUnitModal('villa-luxury')" class="bg-amber-500 text-slate-950 hover:bg-amber-400 p-3 rounded-xl transition-all shadow-md shadow-amber-600/10 clickable-unit">
+              <i class="fa-solid fa-arrow-right px-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-premium rounded-2xl overflow-hidden shadow-xl">
+        <div class="relative h-60 bg-slate-900 overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" alt="Widyasa Executive Mansion" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+          <span class="absolute top-4 left-4 bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold px-3 py-1 rounded-full backdrop-blur-md">PROMO CICILAN</span>
+        </div>
+        <div class="p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white tracking-tight">Widyasa Smart Townhouse</h3>
+          <p class="text-xs text-slate-400 flex items-center"><i class="fa-solid fa-map-marker-alt text-amber-400 mr-2"></i>Sengkaling, Malang</p>
+          <div class="grid grid-cols-3 text-center text-[10px] text-slate-300 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80 gap-1">
+            <div><i class="fa-solid fa-bed text-amber-400 mb-1 block"></i> 3 Kamar</div>
+            <div class="border-x border-slate-800"><i class="fa-solid fa-bath text-amber-400 mb-1 block"></i> 2 Mandi</div>
+            <div><i class="fa-solid fa-bolt text-amber-400 mb-1 block"></i> Smart Home</div>
+          </div>
+          <div class="flex justify-between items-center pt-2">
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Harga Mulai</p>
+              <p class="text-lg font-black text-amber-400">Rp 1,7 Milyar</p>
+            </div>
+            <button onclick="openUnitModal('smart-townhouse')" class="bg-amber-500 text-slate-950 hover:bg-amber-400 p-3 rounded-xl transition-all shadow-md shadow-amber-600/10 clickable-unit">
+              <i class="fa-solid fa-arrow-right px-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-premium rounded-2xl overflow-hidden shadow-xl">
+        <div class="relative h-60 bg-slate-900 overflow-hidden group">
+          <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80" alt="Widyasa Sky Apartment" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+          <span class="absolute top-4 left-4 bg-purple-500/20 text-purple-400 border border-purple-500/30 text-[10px] font-bold px-3 py-1 rounded-full backdrop-blur-md">BEST VIEW</span>
+        </div>
+        <div class="p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white tracking-tight">Widyasa Sky Premium</h3>
+          <p class="text-xs text-slate-400 flex items-center"><i class="fa-solid fa-map-marker-alt text-amber-400 mr-2"></i>Jetis, Dau, Malang</p>
+          <div class="grid grid-cols-3 text-center text-[10px] text-slate-300 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80 gap-1">
+            <div><i class="fa-solid fa-bed text-amber-400 mb-1 block"></i> 2 Kamar</div>
+            <div class="border-x border-slate-800"><i class="fa-solid fa-bath text-amber-400 mb-1 block"></i> 1 Mandi</div>
+            <div><i class="fa-solid fa-ruler-combined text-amber-400 mb-1 block"></i> 75m²</div>
+          </div>
+          <div class="flex justify-between items-center pt-2">
+            <div>
+              <p class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Harga Mulai</p>
+              <p class="text-lg font-black text-amber-400">Rp 950 Juta</p>
+            </div>
+            <button onclick="openUnitModal('sky-premium')" class="bg-amber-500 text-slate-950 hover:bg-amber-400 p-3 rounded-xl transition-all shadow-md shadow-amber-600/10 clickable-unit">
+              <i class="fa-solid fa-arrow-right px-1"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tanah" class="py-24 max-w-7xl mx-auto px-6 reveal">
+  <div class="mb-12">
+    <span class="text-[10px] font-bold uppercase text-emerald-400 tracking-widest block mb-2">— EXCLUSIVE LAND MARKETING</span>
+    <h2 class="text-3xl font-black text-white tracking-tight">Pemasaran Tanah Kavling Siap Bangun</h2>
+    <p class="text-slate-400 text-sm font-light mt-1">Miliki kavling tanah matang berfasilitas jalan paving lebar, drainase terstruktur, dan jaringan utilitas lengkap.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="glass-premium p-6 rounded-2xl border-l-4 border-emerald-500 bg-slate-950/40 space-y-4">
+      <div class="flex justify-between items-start">
+        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-bold px-2.5 py-1 rounded">ZONA KOMERSIAL</span>
+        <span class="text-slate-500 text-xs font-bold">Blok A</span>
+      </div>
+      <h4 class="text-lg font-bold text-white">Kavling Luas 120m²</h4>
+      <p class="text-xs text-slate-400 font-light leading-relaxed">Berada langsung di sisi jalan utama row lebar perumahan, ideal untuk ruko usaha maupun hunian eksklusif.</p>
+      <div class="pt-2 border-t border-slate-900 flex justify-between items-center">
+        <div>
+          <p class="text-[9px] text-slate-500 uppercase font-bold">Harga Cash Net</p>
+          <p class="text-base font-black text-emerald-400">Rp 650 Juta</p>
+        </div>
+        <button onclick="bookingKavling('Blok A-02')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold transition-all">Amankan</button>
+      </div>
+    </div>
+
+    <div class="glass-premium p-6 rounded-2xl border-l-4 border-emerald-500 bg-slate-950/40 space-y-4">
+      <div class="flex justify-between items-start">
+        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-bold px-2.5 py-1 rounded">ZONA VILLA COZY</span>
+        <span class="text-slate-500 text-xs font-bold">Blok B</span>
+      </div>
+      <h4 class="text-lg font-bold text-white">Kavling Luas 90m²</h4>
+      <p class="text-xs text-slate-400 font-light leading-relaxed">Zona privat tenang dengan pemandangan pegunungan asri, dirancang khusus untuk bangunan villa peristirahatan.</p>
+      <div class="pt-2 border-t border-slate-900 flex justify-between items-center">
+        <div>
+          <p class="text-[9px] text-slate-500 uppercase font-bold">Harga Cash Net</p>
+          <p class="text-base font-black text-emerald-400">Rp 480 Juta</p>
+        </div>
+        <button onclick="bookingKavling('Blok B-03')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold transition-all">Amankan</button>
+      </div>
+    </div>
+
+    <div class="glass-premium p-6 rounded-2xl border-l-4 border-emerald-500 bg-slate-950/40 space-y-4">
+      <div class="flex justify-between items-start">
+        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-bold px-2.5 py-1 rounded">ZONA RESIDENSIAL</span>
+        <span class="text-slate-500 text-xs font-bold">Blok C</span>
+      </div>
+      <h4 class="text-lg font-bold text-white">Kavling Luas 72m²</h4>
+      <p class="text-xs text-slate-400 font-light leading-relaxed">Opsi ekonomis yang sangat efisien untuk pembangunan hunian berdesain minimalis tumbuh mandiri.</p>
+      <div class="pt-2 border-t border-slate-900 flex justify-between items-center">
+        <div>
+          <p class="text-[9px] text-slate-500 uppercase font-bold">Harga Cash Net</p>
+          <p class="text-base font-black text-emerald-400">Rp 390 Juta</p>
+        </div>
+        <button onclick="bookingKavling('Blok C-05')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-lg text-xs font-bold transition-all">Amankan</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="notaris" class="py-24 bg-slate-950/40 border-y border-slate-900 reveal">
+  <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+    <div class="space-y-6">
+      <span class="text-[10px] font-bold uppercase text-amber-500 tracking-widest block mb-2">— LEGAL SECURITY & NOTARY</span>
+      <h2 class="text-3xl font-black text-white tracking-tight">Pendampingan Hukum Notaris Resmi (PPAT)</h2>
+      <p class="text-slate-400 text-xs md:text-sm font-light leading-relaxed">
+        Kami menjamin validitas kepemilikan aset properti Anda. Seluruh rangkaian transaksi baik pembelian rumah maupun tanah kavling diwajibkan melalui prosedur hukum yang ketat bersama kantor Notaris PPAT rekanan penasehat hukum resmi kami, menjamin keabsahan 100% aman di mata hukum negara.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 bg-slate-900/60 border border-slate-800 rounded-xl flex items-start gap-3">
+          <i class="fa-solid fa-file-shield text-amber-400 text-lg mt-0.5"></i>
+          <div>
+            <h4 class="font-bold text-slate-200">Pengecekan Sertifikat Bersih</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5 font-light">Verifikasi resmi ke BPN bebas dari sengketa lahan, penyitaan, atau agunan bank luar.</p>
+          </div>
+        </div>
+        <div class="p-4 bg-slate-900/60 border border-slate-800 rounded-xl flex items-start gap-3">
+          <i class="fa-solid fa-signature text-amber-400 text-lg mt-0.5"></i>
+          <div>
+            <h4 class="font-bold text-slate-200">Akta Jual Beli (AJB) Sah</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5 font-light">Proses penandatanganan akta otentik di hadapan Pejabat PPAT berwenang daerah setempat.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-premium p-8 rounded-3xl space-y-6 bg-slate-950/60">
+      <h3 class="text-sm font-bold tracking-wider uppercase text-white border-b border-slate-800 pb-3"><i class="fa-solid fa-scale-balanced text-amber-400 mr-2"></i> Alur Yuridis Kepemilikan Aset</h3>
+      <div class="space-y-5">
+        <div class="flex items-start space-x-4">
+          <div class="bg-amber-600/10 border border-amber-500/20 text-amber-400 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">1</div>
+          <div>
+            <h4 class="font-bold text-sm text-white">Konsultasi & Survey</h4>
+            <p class="text-xs text-slate-400 font-light">Janji temu survei fisik lokasi bersama konsultan handal kami.</p>
+          </div>
+        </div>
+        <div class="flex items-start space-x-4">
+          <div class="bg-amber-600/10 border border-amber-500/20 text-amber-400 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">2</div>
+          <div>
+            <h4 class="font-bold text-sm text-white">Booking Unit & Plot</h4>
+            <p class="text-xs text-slate-400 font-light">Amankan kavling pilihan Anda untuk mengunci masa harga promo.</p>
+          </div>
+        </div>
+        <div class="flex items-start space-x-4">
+          <div class="bg-amber-600/10 border border-amber-500/20 text-amber-400 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</div>
+          <div>
+            <h4 class="font-bold text-sm text-white">Legalitas & Berkas Notaris</h4>
+            <p class="text-xs text-slate-400 font-light">Pendampingan penuh berkas otentik AJB & balik nama sertifikat.</p>
+          </div>
+        </div>
+        <div class="flex items-start space-x-4">
+          <div class="bg-amber-600/10 border border-amber-500/20 text-amber-400 w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">4</div>
+          <div>
+            <h4 class="font-bold text-sm text-white">Serah Terima Kunci</h4>
+            <p class="text-xs text-slate-400 font-light">Penyerahan aset fisik bangunan/tanah utuh bersama dokumen legalitas final.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="akses" class="py-24 max-w-7xl mx-auto px-6 reveal">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="lg:col-span-1 space-y-4">
+      <span class="text-[10px] font-bold uppercase text-amber-500 tracking-widest block mb-2">— PREMIUM LOCATION ACCESS</span>
+      <h2 class="text-2xl md:text-3xl font-black text-white tracking-tight">Konektivitas & Aksesibilitas Sempurna</h2>
+      <p class="text-slate-400 text-xs font-light leading-relaxed">
+        Terletak strategis di koridor utama yang menghubungkan pusat Kota Malang dengan Kota Wisata Batu. Kawasan sejuk dengan pertumbuhan nilai investasi tercepat, dikelilingi infrastruktur pendidikan serta rekreasi berskala nasional.
+      </p>
+      <div class="pt-4">
+        <a href="https://maps.app.goo.gl/gXfVv9gH8U8D7fXm8" target="_blank" class="text-xs font-bold text-amber-400 hover:text-amber-300 inline-flex items-center gap-2 transition-colors">
+          Buka Google Maps Penunjuk Arah <i class="fa-solid fa-arrow-right-long animate-pulse"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="glass-premium p-6 rounded-3xl space-y-4">
+      <div class="flex items-center gap-2 font-bold text-sm text-white border-b border-slate-800 pb-2">
+        <span class="text-amber-400"><i class="fa-solid fa-graduation-cap"></i></span> 🎓 Zona Kampus
+      </div>
+      <ul class="text-xs text-slate-400 space-y-3 font-light">
+        <li class="flex justify-between items-center"><span>Univ. Muhammadiyah Malang</span> <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">5 Mins</span></li>
+        <li class="flex justify-between items-center"><span>Universitas Brawijaya</span> <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">10 Mins</span></li>
+        <li class="flex justify-between items-center"><span>Universitas Negeri Malang</span> <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">12 Mins</span></li>
+      </ul>
+    </div>
+
+    <div class="glass-premium p-6 rounded-3xl space-y-4">
+      <div class="flex items-center gap-2 font-bold text-sm text-white border-b border-slate-800 pb-2">
+        <span class="text-amber-400"><i class="fa-solid fa-ferry"></i></span> 🎢 Rekreasi Populer
+      </div>
+      <ul class="text-xs text-slate-400 space-y-3 font-light">
+        <li class="flex justify-between items-center"><span>Wisata Sengkaling</span> <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">3 Mins</span></li>
+        <li class="flex justify-between items-center"><span>Jatim Park 3 (Batu)</span> <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">12 Mins</span></li>
+        <li class="flex justify-between items-center"><span>Alun-Alun Kota Batu</span> <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">15 Mins</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="jadwal-temu" class="py-24 bg-slate-950/40 border-t border-slate-900 reveal">
+  <div class="max-w-7xl mx-auto px-6 text-center space-y-4 mb-12">
+    <span class="text-[10px] font-bold uppercase text-amber-500 tracking-widest block mb-2">— REAL-TIME CONSULTATION SCHEDULE</span>
+    <h2 class="text-3xl font-black text-white tracking-tight">Kalender & Konfirmasi Jadwal Janji Temu Notaris</h2>
+    <p class="text-slate-400 text-xs md:text-sm max-w-xl mx-auto font-light leading-relaxed">Pilih slot jam kunjungan survei lokasi atau tatap muka hukum bersama Notaris. Hijau berarti waktu lowong yang siap Anda isi.</p>
+    <div class="flex justify-center gap-6 pt-2 text-[11px] font-bold tracking-wider uppercase">
+      <span class="flex items-center"><span class="w-3 h-3 bg-emerald-500/20 border border-emerald-500 text-emerald-400 rounded-md mr-2"></span> Jadwal Free (Kosong)</span>
+      <span class="flex items-center"><span class="w-3 h-3 bg-red-600/20 border border-red-500 text-red-400 rounded-md mr-2"></span> Sudah Diisi Orang</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="glass-premium p-6 md:p-8 rounded-3xl bg-slate-950/20 space-y-8">
+
+      <div>
+        <h4 class="text-xs font-extrabold text-amber-400 uppercase tracking-widest mb-3 border-l-2 border-amber-500 pl-3">Senin</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 text-center font-bold text-sm">
+          <div class="bg-red-600/10 text-red-400 border border-red-600/30 p-4 rounded-xl cursor-not-allowed opacity-60">09:00 - 10:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Terisi</span></div>
+          <div class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 p-4 rounded-xl hover:bg-emerald-500/20 transition-all duration-300 animate-pulse" onclick="bookingJadwal('Senin, Jam 10:00 - 11:00')">10:00 - 11:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Pilih Slot</span></div>
+          <div class="bg-red-600/10 text-red-400 border border-red-600/30 p-4 rounded-xl cursor-not-allowed opacity-60">11:00 - 12:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Terisi</span></div>
+          <div class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 p-4 rounded-xl hover:bg-emerald-500/20 transition-all duration-300" onclick="bookingJadwal('Senin, Jam 13:00 - 14:00')">13:00 - 14:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Pilih Slot</span></div>
+          <div class="bg-red-600/10 text-red-400 border border-red-600/30 p-4 rounded-xl cursor-not-allowed opacity-60">14:00 - 15:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Terisi</span></div>
+          <div class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 p-4 rounded-xl hover:bg-emerald-500/20 transition-all duration-300" onclick="bookingJadwal('Senin, Jam 15:00 - 16:00')">15:00 - 16:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Pilih Slot</span></div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-extrabold text-amber-400 uppercase tracking-widest mb-3 border-l-2 border-amber-500 pl-3">Selasa</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 text-center font-bold text-sm">
+          <div class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 p-4 rounded-xl hover:bg-emerald-500/20 transition-all duration-300" onclick="bookingJadwal('Selasa, Jam 09:00 - 10:00')">09:00 - 10:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Pilih Slot</span></div>
+          <div class="bg-red-600/10 text-red-400 border border-red-600/30 p-4 rounded-xl cursor-not-allowed opacity-60">10:00 - 11:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Terisi</span></div>
+          <div class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 p-4 rounded-xl hover:bg-emerald-500/20 transition-all duration-300" onclick="bookingJadwal('Selasa, Jam 11:00 - 12:00')">11:00 - 12:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Pilih Slot</span></div>
+          <div class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 p-4 rounded-xl hover:bg-emerald-500/20 transition-all duration-300" onclick="bookingJadwal('Selasa, Jam 13:00 - 14:00')">13:00 - 14:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Pilih Slot</span></div>
+          <div class="bg-red-600/10 text-red-400 border border-red-600/30 p-4 rounded-xl cursor-not-allowed opacity-60">14:00 - 15:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Terisi</span></div>
+          <div class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 p-4 rounded-xl hover:bg-emerald-500/20 transition-all duration-300" onclick="bookingJadwal('Selasa, Jam 15:00 - 16:00')">15:00 - 16:00<br><span class="text-[9px] font-semibold opacity-70 uppercase">Pilih Slot</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="progres" class="py-24 max-w-7xl mx-auto px-6 reveal">
+  <div class="mb-12">
+    <span class="text-[10px] font-bold uppercase text-amber-500 tracking-widest block mb-2">— REAL WORK LIVE PROGRESS</span>
+    <h2 class="text-3xl font-black text-white tracking-tight">Dokumentasi & Progres Pembangunan Lapangan</h2>
+    <p class="text-slate-400 text-sm font-light mt-1">Kami berkomitmen menjaga transparansi pembangunan berkala. Berikut adalah update fisik real di proyek:</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="glass-premium rounded-2xl overflow-hidden shadow-lg">
+      <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=600&q=80" alt="Progres Struktur Villa" class="w-full h-48 object-cover opacity-80">
+      <div class="p-5 space-y-2">
+        <span class="text-[10px] font-black text-amber-400 tracking-wider uppercase">STRUKTUR UTAMA</span>
+        <h4 class="font-bold text-base text-white tracking-tight">Pengecoran Balok & Kolom Lantai 3</h4>
+        <p class="text-xs text-slate-400 leading-relaxed font-light">Proses pembesian tulangan ram serta penuangan beton ready-mix K-350 struktural untuk ketahanan gempa maksimal.</p>
+        <div class="w-full bg-slate-900 h-1.5 rounded-full mt-3 overflow-hidden border border-slate-800">
+          <div class="bg-gradient-to-r from-amber-500 to-amber-600 h-full w-[85%] rounded-full"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-500 pt-1">
+          <span>Finishing Utama</span>
+          <span class="text-amber-400">85% Selesai</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-premium rounded-2xl overflow-hidden shadow-lg">
+      <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=600&q=80" alt="Progres Fasilitas Utama" class="w-full h-48 object-cover opacity-80">
+      <div class="p-5 space-y-2">
+        <span class="text-[10px] font-black text-emerald-400 tracking-wider uppercase">FASILITAS UTAMA</span>
+        <h4 class="font-bold text-base text-white tracking-tight">Paving Jalan Utama & Main Gate</h4>
+        <p class="text-xs text-slate-400 leading-relaxed font-light">Penyusunan paving block K-300 untuk lebar jalan utama perumahan selebar 8 meter & pos keamanan depan.</p>
+        <div class="w-full bg-slate-900 h-1.5 rounded-full mt-3 overflow-hidden border border-slate-800">
+          <div class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full w-[95%] rounded-full"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-500 pt-1">
+          <span>Hampir Rampung</span>
+          <span class="text-emerald-400">95% Selesai</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-premium rounded-2xl overflow-hidden shadow-lg">
+      <img src="https://images.unsplash.com/photo-1584467541268-b040f83be3fd?auto=format&fit=crop&w=600&q=80" alt="Progres Jaringan Utilitas" class="w-full h-48 object-cover opacity-80">
+      <div class="p-5 space-y-2">
+        <span class="text-[10px] font-black text-purple-400 tracking-wider uppercase">DRAINASE & UTILITAS</span>
+        <h4 class="font-bold text-base text-white tracking-tight">Pemasangan U-Ditch Beton Bawah Tanah</h4>
+        <p class="text-xs text-slate-400 leading-relaxed font-light">Pemasangan saluran pembuangan air hujan tertutup berukuran 40x40 cm guna memastikan kawasan bebas banjir.</p>
+        <div class="w-full bg-slate-900 h-1.5 rounded-full mt-3 overflow-hidden border border-slate-800">
+          <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-full w-[70%] rounded-full"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-semibold text-slate-500 pt-1">
+          <span>Konstruksi Saluran</span>
+          <span class="text-purple-400">70% Selesai</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="py-24 bg-slate-950/20 border-t border-slate-900 reveal">
+  <div class="max-w-4xl mx-auto px-6">
+    <div class="text-center space-y-3 mb-16">
+      <span class="text-[10px] font-bold uppercase text-amber-500 tracking-widest block mb-2">— FREQUENTLY ASKED QUESTIONS</span>
+      <h2 class="text-3xl font-black text-white tracking-tight">Pertanyaan yang Sering Diajukan</h2>
+      <p class="text-slate-400 text-xs md:text-sm font-light">Segala informasi dasar hukum transaksi, fisik, dan administrasi perumahan Property Widyasa.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div class="glass-premium rounded-2xl p-5 cursor-pointer" onclick="toggleFAQ(this)">
+        <div class="flex justify-between items-center font-bold text-xs md:text-sm text-slate-200">
+          <span>Bagaimana keabsahan status hukum tanah kavling yang dijual?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-amber-400 transition-transform duration-300"></i>
+        </div>
+        <div class="faq-content text-xs text-slate-400 font-light mt-0 leading-relaxed">
+          <div class="pt-3 border-t border-slate-900/60 mt-3">
+            Seluruh tanah kavling kami berstatus aman dan legal secara hukum negara. Sertifikat Hak Milik (SHM) sudah pecah (*split ready*) per masing-masing plot area dan siap langsung dibalik nama di hadapan Pejabat Notaris PPAT berwenang setelah pelunasan transaksi.
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-premium rounded-2xl p-5 cursor-pointer" onclick="toggleFAQ(this)">
+        <div class="flex justify-between items-center font-bold text-xs md:text-sm text-slate-200">
+          <span>Apakah skema pembelian rumah villa bisa menggunakan pengajuan KPR bank?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-amber-400 transition-transform duration-300"></i>
+        </div>
+        <div class="faq-content text-xs text-slate-400 font-light mt-0 leading-relaxed">
+          <div class="pt-3 border-t border-slate-900/60 mt-3">
+            Sangat bisa. Property Widyasa memiliki kerja sama PKS (*Perjanjian Kerja Sama*) resmi dengan perbankan nasional seperti BCA, Mandiri, BRI, dan BTN. Seluruh berkas legalitas kelayakan bangunan (PBG/IMB) lengkap untuk mempermudah proses *approval* kilat aplikasi KPR Anda.
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-premium rounded-2xl p-5 cursor-pointer" onclick="toggleFAQ(this)">
+        <div class="flex justify-between items-center font-bold text-xs md:text-sm text-slate-200">
+          <span>Apakah harga properti yang tertera sudah termasuk biaya-biaya legalitas?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-amber-400 transition-transform duration-300"></i>
+        </div>
+        <div class="faq-content text-xs text-slate-400 font-light mt-0 leading-relaxed">
+          <div class="pt-3 border-t border-slate-900/60 mt-3">
+            Khusus masa promo transaksi bulan Juni 2026, harga yang disepakati bersifat *All-In*. Konsumen dibebaskan secara penuh dari beban operasional jasa hukum Notaris, pembuatan Akta Jual Beli (AJB), Pajak BPHTB, serta Pajak Pertambahan Nilai (PPN).
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-premium rounded-2xl p-5 cursor-pointer" onclick="toggleFAQ(this)">
+        <div class="flex justify-between items-center font-bold text-xs md:text-sm text-slate-200">
+          <span>Apakah ada jaminan garansi fisik bangunan pasca-serah terima?</span>
+          <i class="fa-solid fa-chevron-down text-xs text-amber-400 transition-transform duration-300"></i>
+        </div>
+        <div class="faq-content text-xs text-slate-400 font-light mt-0 leading-relaxed">
+          <div class="pt-3 border-t border-slate-900/60 mt-3">
+            Ya, kami menyediakan garansi pemeliharaan konstruksi fisik tertulis selama 3 bulan penuh terhitung sejak tanggal penandatanganan berita acara serah terima (BAST) kunci. Garansi mencakup perbaikan jika terjadi kebocoran atap atau kendala instalasi kelistrikan/air bersih.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kontak" class="py-24 max-w-7xl mx-auto px-6 reveal">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950/5 p-8 md:p-12 rounded-3xl border border-slate-900 shadow-2xl">
+    <div class="space-y-6">
+      <h2 class="text-3xl font-black text-white tracking-tight">Kunjungi Kantor Pemasaran</h2>
+      <p class="text-slate-400 text-xs font-light leading-relaxed">Konsultasikan kebutuhan investasi atau aset tempat tinggal ideal Anda langsung bersama tim representatif kami.</p>
+
+      <div class="space-y-4">
+        <div class="flex items-center space-x-4">
+          <div class="w-10 h-10 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center text-md border border-emerald-500/20 shadow-md"><i class="fa-brands fa-whatsapp"></i></div>
+          <div>
+            <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">WhatsApp Line</p>
+            <a href="https://wa.me/6281225081099" target="_blank" class="text-slate-200 font-bold text-sm hover:text-emerald-400 transition-colors">0812-2508-1099</a>
+          </div>
+        </div>
+
+        <div class="flex items-start space-x-4">
+          <div class="w-10 h-10 bg-amber-500/10 text-amber-400 rounded-xl flex items-center justify-center text-md border border-amber-500/20 shadow-md mt-1 shrink-0"><i class="fa-solid fa-map-location-dot"></i></div>
+          <div>
+            <p class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Alamat Proyek</p>
+            <p class="text-slate-200 font-bold text-xs leading-relaxed">Taman Embong Anyar II, Jl. Karyawiguna No.G-15, Jetis, SENGKALING, Kec. Dau, Kabupaten Malang, Jawa Timur 65151</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-900/60 space-y-3">
+        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Formulir Konsultasi Kilat</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="inputName" placeholder="Nama Anda" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+          <select id="inputProperti" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-slate-300 focus:outline-none focus:border-amber-500">
+            <option value="Grand Widyasa Villa - Luxury">Grand Widyasa Villa</option>
+            <option value="Widyasa Smart Townhouse">Widyasa Smart Townhouse</option>
+            <option value="Widyasa Sky Premium">Widyasa Sky Premium</option>
+            <option value="Kavling Tanah Siap Bangun">Kavling Tanah Mandiri</option>
+          </select>
+        </div>
+        <button onclick="sendToWhatsapp()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-3 rounded-xl transition-all text-xs tracking-wide shadow-md">
+          <i class="fa-solid fa-paper-plane mr-2"></i>Kirim Permohonan Jadwal Temu Notaris
+        </button>
+      </div>
+    </div>
+
+    <div class="w-full h-[350px] lg:h-full min-h-[350px] rounded-2xl overflow-hidden border border-slate-900 shadow-inner bg-slate-950">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3951.6425338164843!2d112.5765551!3d-7.9323381!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7883e40bd7dfa9%3A0x6e9fcd800dc0f031!2sJl.%20Karyawiguna%20No.G-15%2C%20Jetis%2C%20Dau%2C%20Kabupaten%20Malang%2C%20Jawa%20Timur%2065151!5e0!3m2!1sid!2sid!4v1717424000000!5m2!1sid!2sid" class="w-full h-full border-0 opacity-85 invert filter contrast-125 brightness-90" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-slate-950 border-t border-slate-900 py-12 text-center text-xs text-slate-500 font-light">
+  <div class="max-w-7xl mx-auto px-6 space-y-4">
+    <div class="flex justify-center items-center space-x-2">
+      <span class="font-extrabold text-slate-300 tracking-wide text-sm">Property Widyasa © 2026</span>
+    </div>
+    <p class="max-w-md mx-auto text-[11px] leading-relaxed">
+      Sengkaling, Dau, Malang. Seluruh hak cipta dilindungi. Informasi harga dan ketersediaan unit sewaktu-waktu dapat disesuaikan tanpa pemberitahuan tertulis sebelumnya.
+    </p>
+  </div>
+</footer>
+
+<div id="brosurModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex justify-center items-center p-4 hidden">
+  <div class="glass-premium w-full max-w-sm p-6 rounded-3xl relative bg-slate-950 space-y-4">
+    <button onclick="closeBrosurModal()" class="absolute top-4 right-4 text-slate-500 hover:text-white transition-colors text-base"><i class="fa-solid fa-xmark"></i></button>
+
+    <div class="text-center space-y-2">
+      <div class="w-10 h-10 bg-amber-500/10 text-amber-400 rounded-full flex items-center justify-center text-lg mx-auto mb-1 border border-amber-500/20 shadow-md"><i class="fa-solid fa-file-pdf"></i></div>
+      <h3 class="text-lg font-bold text-white tracking-tight">Unduh Brosur Digital</h3>
+      <p class="text-slate-400 text-[11px] font-light">Silakan lengkapi data untuk memicu pengiriman file PDF via WhatsApp.</p>
+    </div>
+
+    <div class="space-y-3 pt-2">
+      <div>
+        <label class="block text-[10px] font-bold uppercase text-slate-500 tracking-wider mb-1">Nama</label>
+        <input type="text" id="leadsName" placeholder="Nama lengkap Anda" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 transition-colors">
+      </div>
+      <div>
+        <label class="block text-[10px] font-bold uppercase text-slate-500 tracking-wider mb-1">WhatsApp</label>
+        <input type="tel" id="leadsPhone" placeholder="Contoh: 0812xxxxxxxx" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500 transition-colors">
+      </div>
+      <button onclick="submitBrosurLeads()" class="w-full bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 font-extrabold py-3 rounded-xl transition-all text-xs uppercase tracking-wider shadow-md">
+        <span>Dapatkan File PDF</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="unitDetailModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xl flex justify-center items-center p-4 hidden">
+  <div class="glass-premium w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-slate-950/90 border border-slate-800/80 p-6 md:p-8 space-y-6">
+
+    <div class="flex justify-between items-start">
+      <div>
+        <span id="modalTag" class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[9px] font-bold px-2.5 py-1 rounded shadow-inner uppercase tracking-wider">PREMIUM</span>
+        <h3 id="modalTitle" class="text-xl md:text-2xl font-black text-white tracking-tight mt-2">Nama Unit Properti</h3>
+        <p id="modalLocation" class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-map-marker-alt text-amber-400 mr-1.5"></i>Lokasi</p>
+      </div>
+      <button onclick="closeUnitModal()" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-xs transition-all"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <div class="space-y-3 relative group">
+        <div class="relative h-56 md:h-64 rounded-2xl overflow-hidden bg-slate-900 border border-slate-900">
+          <img id="modalMainImg" src="" alt="Fasad Utama" class="w-full h-full object-cover">
+          <iframe id="modal360Frame" src="" class="w-full h-full border-0 hidden"></iframe>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div id="modalThumbnails" class="flex gap-2 overflow-x-auto pb-1 max-w-[70%]"></div>
+          <button id="btnVirtual360" onclick="toggle360View()" class="bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 px-3 py-1.5 rounded-xl text-[11px] font-extrabold shadow-md transition-all shrink-0 flex items-center gap-1.5 animate-pulse">
+            <i class="fa-solid fa-vr-cardboard"></i> <span>Tour 360°</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-900/60 flex items-center gap-3">
+            <i class="fa-solid fa-bed text-amber-400 text-base"></i>
+            <div>
+              <span class="text-[10px] text-slate-500 block font-bold uppercase">Kamar Tidur</span>
+              <b id="specKamar" class="text-white font-semibold">0</b>
+            </div>
+          </div>
+          <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-900/60 flex items-center gap-3">
+            <i class="fa-solid fa-bath text-amber-400 text-base"></i>
+            <div>
+              <span class="text-[10px] text-slate-500 block font-bold uppercase">Kamar Mandi</span>
+              <b id="specMandi" class="text-white font-semibold">0</b>
+            </div>
+          </div>
+          <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-900/60 flex items-center gap-3">
+            <i class="fa-solid fa-ruler-combined text-emerald-400 text-base"></i>
+            <div>
+              <span class="text-[10px] text-slate-500 block font-bold uppercase">Luas Bangunan</span>
+              <b id="specLB" class="text-white font-semibold">0 m²</b>
+            </div>
+          </div>
+          <div class="bg-slate-900/40 p-3 rounded-xl border border-slate-900/60 flex items-center gap-3">
+            <i class="fa-solid fa-vector-square text-emerald-400 text-base"></i>
+            <div>
+              <span class="text-[10px] text-slate-500 block font-bold uppercase">Luas Tanah</span>
+              <b id="specLT" class="text-white font-semibold">0 m²</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Kelebihan Ruangan & Desain:</span>
+          <ul id="modalFeatures" class="text-xs text-slate-400 space-y-1.5 list-inside list-disc font-light"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-slate-900 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4">
+      <div>
+        <span class="text-[9px] text-slate-500 uppercase font-bold tracking-wider">Harga Cash All-In</span>
+        <p id="modalPrice" class="text-xl font-black text-amber-400">Rp 0</p>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button onclick="requestDenahPDF()" class="border border-slate-800 hover:border-amber-500/40 text-slate-300 hover:text-white px-4 py-3 rounded-xl text-xs font-bold transition-all bg-slate-900/40 flex items-center justify-center gap-1.5"><i class="fa-solid fa-file-pdf text-red-400"></i> Kirim Denah</button>
+        <button onclick="contactUnitSales()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white px-5 py-3 rounded-xl text-xs font-black transition-all shadow-md shadow-emerald-500/10 flex items-center justify-center gap-1.5"><i class="fa-brands fa-whatsapp text-sm"></i> Amankan Unit</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  function toggleSidebar(open) {
+      const menu = document.getElementById('sidebarMenu');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (open) {
+          menu.classList.remove('-translate-x-full');
+          overlay.classList.remove('pointer-events-none', 'opacity-0');
+          overlay.classList.add('opacity-100');
+          document.body.style.overflow = 'hidden';
+      } else {
+          menu.classList.add('-translate-x-full');
+          overlay.classList.add('pointer-events-none');
+          overlay.classList.remove('opacity-100');
+          overlay.classList.add('opacity-0');
+          document.body.style.overflow = '';
+      }
+  }
+
+  function toggleFAQ(element) {
+      const content = element.querySelector('.faq-content');
+      const icon = element.querySelector('.fa-chevron-down');
+      if (content.style.maxHeight && content.style.maxHeight !== '0px') {
+          content.style.maxHeight = '0px';
+          icon.style.transform = 'rotate(0deg)';
+      } else {
+          document.querySelectorAll('.faq-content').forEach(el => el.style.maxHeight = '0px');
+          document.querySelectorAll('.fa-chevron-down').forEach(i => i.style.transform = 'rotate(0deg)');
+          content.style.maxHeight = content.scrollHeight + 'px';
+          icon.style.transform = 'rotate(180deg)';
+      }
+  }
+
+  function calculateKPR() {
+      const price = parseFloat(document.getElementById('calcPrice').value) || 0;
+      const dpPercent = parseFloat(document.getElementById('calcDP').value) || 0;
+      const tenorYears = parseInt(document.getElementById('calcTenor').value) || 15;
+      const dpValue = price * (dpPercent / 100);
+      const loanAmount = price - dpValue;
+      const annualRate = 0.065;
+      const monthlyRate = annualRate / 12;
+      const totalMonths = tenorYears * 12;
+      let monthlyInstallment = 0;
+      if (loanAmount > 0) {
+          monthlyInstallment = (loanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+      }
+      document.getElementById('calcResult').innerText = 'Rp ' + Math.round(monthlyInstallment).toLocaleString('id-ID');
+  }
+
+  // Engine Inisialisasi Grafik 3D - Monogram Arsitektural Minimalis & Mewah
+  const container = document.getElementById('container3D');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+  camera.position.set(0, 0, 8);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  container.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.minDistance = 4;
+  controls.maxDistance = 12;
+
+  // Pencahayaan Sinematik Emas Mewah Terarah
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+
+  const keyLight = new THREE.DirectionalLight(0xfff5d9, 1.5);
+  keyLight.position.set(5, 5, 4);
+  scene.add(keyLight);
+
+  const goldFillLight = new THREE.PointLight(0xffb700, 2.5, 12);
+  goldFillLight.position.set(-4, -2, 3);
+  scene.add(goldFillLight);
+
+  // Group Utama Logo Geometris
+  const architecturalLogoGroup = new THREE.Group();
+
+  // Material Emas Solid Mengkilap Bersih (Clean Luxury Gold)
+  const luxuryGoldMaterial = new THREE.MeshStandardMaterial({
+      color: 0xdfb76c,
+      metalness: 0.9,
+      roughness: 0.18,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.1
+  });
+
+  // Pembuatan Rangka Atap Rumah Geometris Segitiga Presisi (Sesuai Contoh Referensi)
+  const extShape = new THREE.Shape();
+  extShape.moveTo(0, 2.2);
+  extShape.lineTo(1.8, 0.4);
+  extShape.lineTo(1.8, -1.8);
+  extShape.lineTo(-1.8, -1.8);
+  extShape.lineTo(-1.8, 0.4);
+  extShape.closePath();
+
+  // Melubangi bagian dalam cetakan agar berongga rapi
+  const holePath = new THREE.Path();
+  holePath.moveTo(0, 1.8);
+  holePath.lineTo(-1.4, 0.4);
+  holePath.lineTo(-1.4, -1.4);
+  holePath.lineTo(1.4, -1.4);
+  holePath.lineTo(1.4, 0.4);
+  holePath.closePath();
+  extShape.holes.push(holePath);
+
+  const extrudeSettings = { depth: 0.3, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.03, bevelThickness: 0.03 };
+  const outerStructureMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(extShape, extrudeSettings), luxuryGoldMaterial);
+  outerStructureMesh.position.z = -0.15;
+  architecturalLogoGroup.add(outerStructureMesh);
+
+  // Pilar-pilar Struktural Minimalis Dalam Monogram
+  const leftPillarGeo = new THREE.BoxGeometry(0.2, 2.0, 0.3);
+  const leftPillar = new THREE.Mesh(leftPillarGeo, luxuryGoldMaterial);
+  leftPillar.position.set(-0.6, -0.4, 0);
+  architecturalLogoGroup.add(leftPillar);
+
+  const diagonalGeo1 = new THREE.BoxGeometry(0.2, 1.8, 0.3);
+  const diag1 = new THREE.Mesh(diagonalGeo1, luxuryGoldMaterial);
+  diag1.position.set(0.1, -0.3, 0);
+  diag1.rotation.z = -0.45;
+  architecturalLogoGroup.add(diag1);
+
+  const diagonalGeo2 = new THREE.BoxGeometry(0.2, 1.3, 0.3);
+  const diag2 = new THREE.Mesh(diagonalGeo2, luxuryGoldMaterial);
+  diag2.position.set(0.7, -0.5, 0);
+  diag2.rotation.z = 0.45;
+  architecturalLogoGroup.add(diag2);
+
+  // Serpihan Partikel Mengambang Mewah Tersebar
+  const particleGeo = new THREE.BufferGeometry();
+  const particleCount = 60;
+  const posArray = new Float32Array(particleCount * 3);
+
+  for(let i=0; i<particleCount*3; i++) {
+      posArray[i] = (Math.random() - 0.5) * 7;
+  }
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+  const particleMat = new THREE.PointsMaterial({
+      size: 0.04,
+      color: 0xdfb76c,
+      transparent: true,
+      opacity: 0.5
+  });
+  const particleMesh = new THREE.Points(particleGeo, particleMat);
+  scene.add(particleMesh);
+
+  scene.add(architecturalLogoGroup);
+
+  // Render & Animasi Putaran Berkelanjutan
+  let clock = new THREE.Clock();
+
+  function animate() {
+      requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+
+      architecturalLogoGroup.rotation.y = elapsedTime * 0.25;
+      architecturalLogoGroup.position.y = Math.sin(elapsedTime * 1.2) * 0.08;
+      particleMesh.rotation.y = elapsedTime * 0.02;
+
+      controls.update();
+      renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  // Pelacakan Posisi Kursor Desktop
+  const cursor = document.getElementById('customCursor');
+  const dot = document.getElementById('customCursorDot');
+  document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      dot.style.left = e.clientX + 'px';
+      dot.style.top = e.clientY + 'px';
+  });
+
+  document.querySelectorAll('a, button, input, select, #container3D, .clickable-unit').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+          cursor.style.width = '35px';
+          cursor.style.height = '35px';
+          cursor.style.backgroundColor = 'rgba(212, 175, 55, 0.08)';
+      });
+      el.addEventListener('mouseleave', () => {
+          cursor.style.width = '20px';
+          cursor.style.height = '20px';
+          cursor.style.backgroundColor = 'transparent';
+      });
+  });
+
+  function revealElements() {
+      document.querySelectorAll('.reveal').forEach(el => {
+          if (el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active');
+      });
+  }
+  window.addEventListener('scroll', revealElements);
+
+  // Fungsi Pemicu WhatsApp Otomatis (Marketing Auto-Routing Engine)
+  function sendToWhatsapp() {
+      const name = document.getElementById('inputName').value;
+      const properti = document.getElementById('inputProperti').value;
+      if(!name.trim()) {
+          alert("Silakan masukkan nama Anda.");
+          return;
+      }
+      window.open(`https://wa.me/6281225081099?text=${encodeURIComponent(`Halo Property Widyasa, nama saya *${name}*. Saya ingin berkonsultasi mengenai aset: *${properti}* serta mengatur jadwal temu dengan pihak Notaris.`)}`, '_blank');
+  }
+
+  function bookingKavling(noKavling) {
+      window.open(`https://wa.me/6281225081099?text=${encodeURIComponent(`Halo Property Widyasa, saya berminat memesan kavling nomor *${noKavling}*. Mohon dikirimkan rincian berkas legalitas hukumnya.`)}`, '_blank');
+  }
+
+  // Fungsi Pemesanan Jadwal Janji Temu Konsultasi
+  function bookingJadwal(waktuDetail) {
+      window.open(`https://wa.me/6281225081099?text=${encodeURIComponent(`Halo Property Widyasa, saya ingin memesan slot jadwal konsultasi dan tatap muka pada hari *${waktuDetail}*. Mohon dikonfirmasi ketersediaannya.`)}`, '_blank');
+  }
+
+  function openBrosurModal() { document.getElementById('brosurModal').classList.remove('hidden'); }
+  function closeBrosurModal() { document.getElementById('brosurModal').classList.add('hidden'); }
+
+  function submitBrosurLeads() {
+      const name = document.getElementById('leadsName').value;
+      const phone = document.getElementById('leadsPhone').value;
+      if(!name.trim() || !phone.trim()) {
+          alert("Mohon lengkapi data Anda.");
+          return;
+      }
+      closeBrosurModal();
+      window.open(`https://wa.me/6281225081099?text=${encodeURIComponent(`Halo Property Widyasa, nama saya *${name}* (${phone}). Mohon kirimkan lampiran file softcopy E-Brosur dan Price List terbaru.`)}`, '_blank');
+  }
+
+  // Database Koleksi Unit
+  const unitData = {
+      'villa-luxury': {
+          title: 'Grand Widyasa Villa - Luxury',
+          tag: 'TERBARU & EXCLUSIVE',
+          location: 'Dau, Kabupaten Malang',
+          kamar: '4', mandi: '3', lb: '180', lt: '120',
+          price: 'Rp 2,4 Milyar',
+          virtualUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',
+          features: ['Kolam Renang Pribadi (*Private Swimming Pool*) & Lounge Area','Konstruksi Beton Bertulang Besi Ulir Tinggi Kupasan Mewah','Kawasan One Gate System dengan Penjagaan Ketat Sekuriti 24 Jam','Sertifikat SHM Serta PBG Sudah Terbit Lengkap Aman Transaksi'],
+          gallery: { 'Fasad': 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80', 'Interior': 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80' }
+      },
+      'smart-townhouse': {
+          title: 'Widyasa Smart Townhouse',
+          tag: 'PROMO CICILAN FLAT',
+          location: 'Sengkaling, Malang',
+          kamar: '3', mandi: '2', lb: '125', lt: '90',
+          price: 'Rp 1,7 Milyar',
+          virtualUrl: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80',
+          features: ['Sistem Kunci Pintu Pintar (Smart Digital Door Lock)','Saklar Lampu Otomatis & Kontrol Suara Terintegrasi AI','Layout Split Level memaksimalkan sirkulasi udara sejuk','Lokasi persis berjarak 5 menit dari Universitas Muhammadiyah Malang'],
+          gallery: { 'Fasad': 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80', 'Interior': 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80' }
+      },
+      'sky-premium': {
+          title: 'Widyasa Sky Premium',
+          tag: 'BEST PANORAMIC VIEW',
+          location: 'Jetis, Dau, Malang',
+          kamar: '2', mandi: '1', lb: '75', lt: '75',
+          price: 'Rp 950 Juta',
+          virtualUrl: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80',
+          features: ['Pemandangan Lepas Indah Pegunungan Arjuna & Kota Batu','Interior Minimalis Estetis Siap Huni Modern Sederhana','Akses Balkon Privat Luas Menghadap Sisi Matahari Terbit','Fasilitas Gym, Area Jogging Track, dan Taman Santai Terbuka'],
+          gallery: { 'Fasad': 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80', 'Kamar': 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80' }
+      }
+  };
+
+  let active360Url = "";
+  let is360Active = false;
+
+  function openUnitModal(id) {
+      const data = unitData[id];
+      if(!data) return;
+      document.getElementById('modalTag').innerText = data.tag;
+      document.getElementById('modalTitle').innerText = data.title;
+      document.getElementById('modalLocation').innerHTML = `<i class="fa-solid fa-map-marker-alt text-amber-400 mr-1.5"></i>${data.location}`;
+      document.getElementById('specKamar').innerText = data.kamar;
+      document.getElementById('specMandi').innerText = data.mandi;
+      document.getElementById('specLB').innerText = data.lb + ' m²';
+      document.getElementById('specLT').innerText = data.lt + ' m²';
+      document.getElementById('modalPrice').innerText = data.price;
+
+      const mainImg = document.getElementById('modalMainImg');
+      mainImg.src = data.gallery[Object.keys(data.gallery)[0]];
+      mainImg.classList.remove('hidden');
+
+      const iframe = document.getElementById('modal360Frame');
+      iframe.classList.add('hidden');
+      iframe.src = "";
+
+      active360Url = data.virtualUrl;
+      is360Active = false;
+
+      const btn = document.getElementById('btnVirtual360');
+      btn.innerHTML = '<i class="fa-solid fa-vr-cardboard"></i> <span>Tour 360°</span>';
+
+      const feats = document.getElementById('modalFeatures');
+      feats.innerHTML = "";
+      data.features.forEach(f => {
+          const li = document.createElement('li');
+          li.innerText = f;
+          feats.appendChild(li);
+      });
+
+      const thumbs = document.getElementById('modalThumbnails');
+      thumbs.innerHTML = "";
+      Object.entries(data.gallery).forEach(([name, url]) => {
+          const b = document.createElement('button');
+          b.innerText = name;
+          b.className = "px-2.5 py-1 text-[10px] font-bold rounded-lg border border-slate-900 bg-slate-900/60 text-slate-400 hover:text-white transition-all whitespace-nowrap";
+          b.onclick = () => {
+              if(is360Active) toggle360View();
+              mainImg.src = url;
+          };
+          thumbs.appendChild(b);
+      });
+
+      document.getElementById('unitDetailModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+  }
+
+  function toggle360View() {
+      const iframe = document.getElementById('modal360Frame');
+      const mainImg = document.getElementById('modalMainImg');
+      const btn = document.getElementById('btnVirtual360');
+      if(!is360Active) {
+          iframe.src = active360Url;
+          iframe.classList.remove('hidden');
+          mainImg.classList.add('hidden');
+          btn.innerHTML = '<i class="fa-solid fa-camera"></i> <span>Lihat Foto</span>';
+          is360Active = true;
+      } else {
+          iframe.classList.add('hidden');
+          iframe.src = "";
+          mainImg.classList.remove('hidden');
+          btn.innerHTML = '<i class="fa-solid fa-vr-cardboard"></i> <span>Tour 360°</span>';
+          is360Active = false;
+      }
+  }
+
+  function closeUnitModal() {
+      document.getElementById('unitDetailModal').classList.add('hidden');
+      document.body.style.overflow = '';
+  }
+
+  function requestDenahPDF() {
+      const currentTitle = document.getElementById('modalTitle').innerText;
+      window.open(`https://wa.me/6281225081099?text=${encodeURIComponent(`Halo Property Widyasa, mohon kirimkan berkas file Softcopy Denah tata ruang resmi untuk tipe *${currentTitle}*. Terima kasih.`)}`, '_blank');
+  }
+
+  function contactUnitSales() {
+      const currentTitle = document.getElementById('modalTitle').innerText;
+      window.open(`https://wa.me/6281225081099?text=${encodeURIComponent(`Halo Property Widyasa, saya berninat serius memesan unit: *${currentTitle}*. Mohon dikonfirmasi ketersediaan dan simulasi cicilannya.`)}`, '_blank');
+  }
+</script>
+
+</body>
+</html>
